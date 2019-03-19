@@ -1,112 +1,61 @@
-Un EditText es la expansión de un TextView con la capacidad de editar su  contenido para recibir texto por parte del usuario. Visualmente estos proyectan una línea inferior del color del acento del tema y un texto auxiliar llamado hint que representa el contenido asociado al view.
+Los *RadioButton* permite al usuario seleccionar una opción de un conjunto. Se deben usar para conjuntos opcionales que son mutuamente excluyentes y si se cree que el usuario necesita ver las opciones disponibles de lado a lado.
+Si no, se puede usar un spinner en su lugar.
+![Ejemplo](https://developer.android.com/images/ui/radiobuttons.png)
 
-**Por ejemplo    (Vamos a realizar el ejemplo que se muestra en la aplicación) **
-1. Crea un nuevo proyecto en Android Studio.
-   1.1 Indica el nombre del proyecto "Edit Text".
-   1.2 Indica el dominio del proyecto (Puedes cambiarlo o dejar el que se crea por default).
-   1.3 Indica la ubicación del nuevo proyecto.
-2. Usa el SDK que desees (Puede ser el mismo que el de tu teléfono).
-3. Añade un Empty Activity al proyecto.
-4. Puedes mantener el Activity que se crea o puedes modificar el nombre.
-5. Da clic en finalizar si ya realizaste lo anterior.
+Para crear cada botón de opción, es necesario crear un *RadioButton* en el layout. Sin embargo, dado que los botones de opción son mutuamente exclusivos, se deben agrupar en *RadioGroups*. Al agruparlos, el sistema garantiza que solo se pueda seleccionar una opción a la vez.
 
-6. Ahora abre el archivo activity_main.xml y agrega el siguiente código:
+Las clases clave son las siguientes:
+- *RadioButton*
+- *RadioGroup*
 
+### Eventos onClick
+Cuando el usuario selecciona uno de los botones de radio, el objeto correspondiente al RadioButton recibe un evento onClick.
+
+Para definir los eventos, es necesario agregar el atributo `android:onClick` al elemento `<RadioButton>` en el diseño XML. El valor de este atributo debe ser el nombre del método que se desea llamar en respuesta a un evento. 
+
+Por ejemplo, aquí hay un par de objetos *RadioButton*:
+
+```xml
 <?xml version="1.0" encoding="utf-8"?>
-<android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+<RadioGroup xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".MainActivity">
-
-    <EditText
-        android:id="@+id/edtNumero1"
-        android:layout_width="313dp"
-        android:layout_height="85dp"
-        android:layout_marginStart="38dp"
-        android:layout_marginTop="41dp"
-        android:layout_marginEnd="33dp"
-        android:layout_marginBottom="40dp"
-        android:ems="10"
-        android:hint="Número 1"
-        android:inputType="textPersonName"
-        app:layout_constraintBottom_toTopOf="@+id/edtNumero2"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <EditText
-        android:id="@+id/edtNumero2"
-        android:layout_width="313dp"
-        android:layout_height="85dp"
-        android:layout_marginStart="38dp"
-        android:layout_marginTop="40dp"
-        android:layout_marginEnd="33dp"
-        android:layout_marginBottom="64dp"
-        android:ems="10"
-        android:hint="Número 2"
-        android:inputType="textPersonName"
-        app:layout_constraintBottom_toTopOf="@+id/btnSumar"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/edtNumero1" />
-
-    <Button
-        android:id="@+id/btnSumar"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <RadioButton android:id="@+id/radio_pirates"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="64dp"
-        android:layout_marginBottom="148dp"
-        android:text="Sumar"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/edtNumero2" />
-</android.support.constraint.ConstraintLayout>
+        android:text="@string/pirates"
+        android:onClick="onRadioButtonClicked"/>
+    <RadioButton android:id="@+id/radio_ninjas"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/ninjas"
+        android:onClick="onRadioButtonClicked"/>
+</RadioGroup>
+```
 
-**NOTA: Este código solo te creara el diseño de la aplicación.**
+Dentro del *Activity* que alberga este diseño, el siguiente método controla el evento de ambos RadioButton.
 
-7. Abre MainActivity.java para definir el método calcularSuma(). 
+```java
+public void onRadioButtonClicked(View view) {
+    // Is the button now checked?
+    boolean checked = ((RadioButton) view).isChecked();
 
-import android.support.v7.app.AppCompatActivity;
-import android.os.Bundle;
-import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.Toast;
-
-public class MainActivity extends AppCompatActivity {
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-        Button suma = (Button)findViewById(R.id.btnSumar);
-        suma.setOnClickListener(OkListener);
-    }
-    private View.OnClickListener OkListener = new View.OnClickListener(){
-
-        public void onClick(View view){
-            calcularSuma();
-        }
-
-    };
-
-    public void calcularSuma(){
-
-        EditText numero1 = (EditText)findViewById(R.id.edtNumero1);
-        EditText numero2 = (EditText)findViewById(R.id.edtNumero2);
-        float Numero1 =  Float.parseFloat(numero1.getText().toString());
-        float Numero2 =  Float.parseFloat(numero2.getText().toString());
-        float totalSuma = Numero1 + Numero2;
-        Toast.makeText(this, "El resultado de la suma es: " + totalSuma,Toast.LENGTH_LONG).show();
+    // Check which radio button was clicked
+    switch(view.getId()) {
+        case R.id.radio_pirates:
+            if (checked)
+                // Pirates are the best
+            break;
+        case R.id.radio_ninjas:
+            if (checked)
+                // Ninjas rule
+            break;
     }
 }
-
-Aquí lo que hacemos es mandar a llamar los datos insertados en los EditText para posteriormente modificar el tipo de dato, ya que los EditText inicialmente son e tipo String, por lo cual es necesario modificarlo para poder realizar la suma de nuestros números.
-
-En el ejemplo estamos utilizando datos flotantes para que se puedan aceptar valores enteros con punto decimal.
-
-**NOTA: Un toast es un mensaje que se muestra en pantalla durante unos segundos al usuario para luego volver a desaparecer automáticamente sin requerir ningún tipo de actuación por su parte.**
-
+```
+El método que se declare en el atributo `android:onClick` debe tener una firma exactamente como se muestra arriba. 
+Este método, debe ser específicamente:
+- Público.
+- Debe tener un retorno nulo.
+- Se debe definir `View` como único parámetro (Es el view donde se hará clic).
